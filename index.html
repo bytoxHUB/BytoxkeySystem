@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>نظام المفاتيح - BYTOX</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #000;
+      color: #fff;
+      font-family: monospace, monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+    }
+
+    .container {
+      background: #000;
+      border: 2px solid;
+      box-shadow: 0 0 20px white;
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+    }
+
+    img.logo {
+      width: 100px;
+      margin-bottom: 20px;
+      filter: drop-shadow(0 0 8px #000);
+    }
+
+    .progress-bar {
+      position: relative;
+      width: 100%;
+      height: 15px;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 30px;
+      border: 1px solid white;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, white, #000);
+      transition: width 0.1s linear;
+    }
+
+    a.button {
+      display: block;
+      background: #fff;
+      color: #000;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      margin: 10px auto;
+      max-width: 280px;
+      transition: background 0.3s ease;
+      cursor: pointer;
+    }
+
+    a.button:hover {
+      background: #444;
+      color: #fff;
+    }
+
+    #key-box {
+      margin-top: 20px;
+      font-size: 18px;
+      color: white;
+      font-weight: bold;
+      letter-spacing: 2px;
+      display: none;
+      border: 1px dashed white;
+      padding: 15px;
+      border-radius: 10px;
+      user-select: all;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    #key-box:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    #countdown-text {
+      color: white;
+      font-weight: bold;
+      margin-bottom: 10px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <img src="https://i.imgur.com/frrIutz.jpeg" alt="شعار BYTOX" class="logo" id="logo">
+
+    <div id="loading-section">
+      <div id="countdown-text">جاري تحميل المفتاح...</div>
+      <div class="progress-bar">
+        <div class="progress-bar-fill" id="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <div id="key-box" title="اضغط للنسخ"></div>
+
+    <a href="https://discord.gg/MkYN2u3A" target="_blank" class="button" id="discord-btn">دخول الديسكورد</a>
+    <a href="https://www.tiktok.com/@bytoxforscript" target="_blank" class="button" id="tiktok-btn">متابعة التيك توك</a>
+    <a href="https://discord.gg/63R5SQVz" target="_blank" class="button" id="discord2-btn">متابعة ديسكورد 2</a>
+  </div>
+
+  <script>
+    const progressBar = document.getElementById('progress-bar-fill');
+    const countdownText = document.getElementById('countdown-text');
+    const keyBox = document.getElementById('key-box');
+    const loadingSection = document.getElementById('loading-section');
+    const discordBtn = document.getElementById('discord-btn');
+    const tiktokBtn = document.getElementById('tiktok-btn');
+    const discord2Btn = document.getElementById('discord2-btn');
+
+    // إخفاء البداية
+    loadingSection.style.display = 'none';
+    keyBox.style.display = 'none';
+
+    // تتبع الضغطات
+    let visited = {
+      discord: false,
+      tiktok: false,
+      discord2: false
+    };
+
+    discordBtn.addEventListener('click', () => {
+      visited.discord = true;
+      checkLinks();
+    });
+
+    tiktokBtn.addEventListener('click', () => {
+      visited.tiktok = true;
+      checkLinks();
+    });
+
+    discord2Btn.addEventListener('click', () => {
+      visited.discord2 = true;
+      checkLinks();
+    });
+
+    function checkLinks() {
+      if (visited.discord && visited.tiktok && visited.discord2) {
+        startLoading();
+      }
+    }
+
+    function generateKey() {
+      const prefix = "FREE_";
+      const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      let randomPart = '';
+      for (let i = 0; i < 20; i++) {
+        randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      const date = new Date();
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return prefix + randomPart + y + m + d;
+    }
+
+    function startLoading() {
+      loadingSection.style.display = 'block';
+      countdownText.style.display = 'block';
+      keyBox.style.display = 'none';
+
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress++;
+        progressBar.style.width = progress + '%';
+        countdownText.textContent = `جاري تحميل المفتاح... ${progress}%`;
+
+        if (progress >= 100) {
+          clearInterval(interval);
+          countdownText.style.display = 'none';
+          const key = generateKey();
+          keyBox.textContent = `مفتاحك: ${key}`;
+          keyBox.style.display = 'block';
+        }
+      }, 100);
+    }
+
+    keyBox.addEventListener('click', () => {
+      const textToCopy = keyBox.textContent.replace('مفتاحك: ', '');
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        alert('تم نسخ المفتاح!');
+      });
+    });
+  </script>
+
+</body>
+</html>
